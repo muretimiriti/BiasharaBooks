@@ -24,6 +24,8 @@ These are the "Advanced"/later-week items from the original product write-up —
 
 ## Getting started
 
+### Local dev (hot reload)
+
 ```bash
 pnpm install
 docker compose up -d db
@@ -32,7 +34,18 @@ pnpm prisma db seed
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). `/health` checks DB connectivity; `/api/metrics` exposes Prometheus metrics.
+### Fully containerized (Task 2)
+
+```bash
+docker compose up --build
+```
+
+Runs Postgres and the built Next.js image together. Run migrations against the
+`db` service once beforehand (`DATABASE_URL` pointing at `localhost:5432`,
+published by the `db` service) — the production image deliberately has no
+npm/pnpm in it, so migrations aren't run from inside the app container.
+
+Either way, open [http://localhost:3000](http://localhost:3000). `/health` checks DB connectivity; `/api/metrics` exposes Prometheus metrics.
 
 ## Approach & challenges
 
