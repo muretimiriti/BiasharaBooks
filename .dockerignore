@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.env
+.env.local
+*.md
+NOTES.md
+.claude
+.vscode
+coverage
+scripts
+infra
+monitoring
