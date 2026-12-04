@@ -45,3 +45,12 @@ gitleaks-report.json
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/lib/generated/prisma
+
+# local agent tooling: Claude Code session config + agent skill docs
+# Prisma's CLI installs locally (reference material, not project content)
+.claude/
+.windsurf/
+.agents/
+skills-lock.json
