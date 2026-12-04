@@ -5,3 +5,9 @@ allowBuilds:
   sharp: false
   simple-git-hooks: true
   unrs-resolver: false
+
+overrides:
+  # CVE-2026-121707: ReDoS in Schema.TemplateLiteral, pulled in transitively
+  # via @prisma/config -> prisma. Not our own code, but Trivy correctly
+  # flags it as HIGH, and the security baseline blocks on that.
+  effect: ^3.22.1
