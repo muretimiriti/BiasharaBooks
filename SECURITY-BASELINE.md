@@ -18,6 +18,7 @@ Detected stack: javascript-typescript · package managers: npm
 
 ## Required follow-up (not automatable from the repo alone)
 
+- [ ] **Enable Code scanning** under Settings -> Code security -> Code scanning. Without this, the `sast-codeql` job's upload step fails with "Code scanning is not enabled for this repository" (confirmed on this repo: the API refuses to toggle it remotely, 403). Until this is done, **the Security Baseline workflow will not go fully green** -- this is a deliberate, visible gap, not silently worked around.
 - [ ] Add a **branch protection rule** on your default branch requiring the jobs above as required status checks — otherwise a red check does not block merge.
 - [ ] Confirm `GITHUB_TOKEN` permissions allow `security-events: write` (needed for CodeQL to post to the Security tab) — set at the repo or org level if disabled.
 - [ ] If secrets are ever found by gitleaks, rotate the credential — removing it from a later commit does not remove it from git history.
