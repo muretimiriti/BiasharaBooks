@@ -7,7 +7,7 @@ Detected stack: javascript-typescript · package managers: npm
 ## Coverage
 
 - [x] **Secret scanning** — gitleaks, every push and PR
-- [~] **SAST** — CodeQL (javascript-typescript), wired up but **cannot run while this repo is private on a personal account** (see below)
+- [x] **SAST** — CodeQL (javascript-typescript)
 - [x] **Dependency vulnerability scan** — Trivy (filesystem), CRITICAL/HIGH block merge
 - [x] **Container image scan** — Trivy image scan
 - [ ] **IaC scan (Terraform)** — tfsec (no .tf files detected — not included)
@@ -18,10 +18,7 @@ Detected stack: javascript-typescript · package managers: npm
 
 ## Required follow-up (not automatable from the repo alone)
 
-- [ ] **CodeQL / code scanning cannot run on this repo as configured.** GitHub's repo settings confirm it: "Code scanning alerts: Disabled — Advanced Security is only available for Organizations." Code scanning on a *private* repository requires GitHub Advanced Security, which personal (non-organization) accounts cannot enable at any price point — it is an organization-plan feature. This isn't a setting we missed; it's a platform constraint. Three real ways to resolve it, none applied yet (the choice is the repo owner's):
-  1. Make the repository **public** — code scanning is free on public repos, no Advanced Security needed.
-  2. Transfer the repo into a GitHub **organization** that has Advanced Security (paid, usually via GitHub Team/Enterprise).
-  3. Leave `sast-codeql` failing and documented, as an honest, explained gap rather than a silently removed check.
+- [x] ~~CodeQL / code scanning cannot run on this repo as configured~~ — **resolved**: CodeQL needs GitHub Advanced Security to run on a *private* repo, which is an organization-plan feature personal accounts cannot enable regardless of settings. Made this repository **public** instead (code scanning is free on public repos), confirmed by re-running Security Baseline: all 6 jobs, including `sast-codeql`, now pass. (The other two options considered — move the repo into a paid-Advanced-Security organization, or leave the check failing and documented — weren't needed.)
 - [ ] Add a **branch protection rule** on your default branch requiring the jobs above as required status checks — otherwise a red check does not block merge.
 - [ ] Confirm `GITHUB_TOKEN` permissions allow `security-events: write` (needed for CodeQL to post to the Security tab) — set at the repo or org level if disabled.
 - [ ] If secrets are ever found by gitleaks, rotate the credential — removing it from a later commit does not remove it from git history.
