@@ -1,0 +1,59 @@
+# BiasharaBooks
+
+Invoicing starter for Kenyan SMEs and freelancers — clients, invoices with line items, and PDF generation. Built as Task 1 of the Savannah Informatics DevOps take-home assessment; later tasks containerize it, deploy it to Azure, and add CI/CD and monitoring.
+
+## Stack
+
+- Next.js (App Router, TypeScript) + PostgreSQL
+- Prisma ORM
+- Auth.js (credentials provider)
+- `@react-pdf/renderer` for invoice PDFs
+- `prom-client` for `/metrics` (Prometheus scraping, wired up fully in Task 7)
+
+## Scope (Task 1)
+
+This is a thin, real slice of BiasharaBooks, not a throwaway demo: single org, clients, invoices with line items, PDF download. Deliberately **not** in this slice yet:
+
+- Expense upload/tagging and eTIMS validation
+- Monthly VAT summary (output vs input)
+- Overdue reminders, email delivery
+- M-Pesa integration
+- Multi-org / multi-tenant isolation
+
+These are the "Advanced"/later-week items from the original product write-up — may be added later in the week if time allows.
+
+## Getting started
+
+```bash
+pnpm install
+docker compose up -d db
+pnpm prisma migrate dev
+pnpm prisma db seed
+pnpm dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). `/health` checks DB connectivity; `/api/metrics` exposes Prometheus metrics.
+
+## Approach & challenges
+
+_Written by the author, not AI — see the assessment's AI-use rules. Fill in per task: what was tried, what was hard, why a choice was made._
+
+### Task 1 — Version control integration
+
+### Task 2 — Containerization
+
+### Task 3 — Cloud infrastructure
+
+### Task 4 — Cloud storage and networking
+
+### Task 5 — Infrastructure as code
+
+### Task 6 — CI/CD pipeline
+
+### Task 7 — Site reliability engineering
+
+### Bonus — Linux virtualization and hypervisor
+
+## AI usage
+
+See [NOTES.md](./NOTES.md) for the per-task "what I used AI for" log and time log, and the assessment's AI-reflection answers.

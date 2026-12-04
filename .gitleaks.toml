@@ -1,0 +1,14 @@
+title = "BiasharaBooks gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known non-secret placeholders"
+regexes = [
+  '''AUTH_SECRET=\s*$''',
+  '''biasharabooks:biasharabooks''',
+]
+paths = [
+  '''\.env\.example''',
+]
