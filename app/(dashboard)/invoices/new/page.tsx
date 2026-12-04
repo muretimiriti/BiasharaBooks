@@ -1,11 +1,11 @@
-import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { requireSession } from "@/lib/session";
 import { InvoiceForm } from "./InvoiceForm";
 
 export default async function NewInvoicePage() {
-  const session = await auth();
+  const session = await requireSession();
   const clients = await prisma.client.findMany({
-    where: { orgId: session!.user.orgId },
+    where: { orgId: session.user.orgId },
     orderBy: { name: "asc" },
     select: { id: true, name: true },
   });

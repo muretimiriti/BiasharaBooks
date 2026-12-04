@@ -1,11 +1,11 @@
-import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { requireSession } from "@/lib/session";
 import { ClientForm } from "./ClientForm";
 
 export default async function ClientsPage() {
-  const session = await auth();
+  const session = await requireSession();
   const clients = await prisma.client.findMany({
-    where: { orgId: session!.user.orgId },
+    where: { orgId: session.user.orgId },
     orderBy: { createdAt: "desc" },
   });
 

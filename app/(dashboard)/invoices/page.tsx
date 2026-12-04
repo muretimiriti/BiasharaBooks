@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { requireSession } from "@/lib/session";
 
 export default async function InvoicesPage() {
-  const session = await auth();
+  const session = await requireSession();
   const invoices = await prisma.invoice.findMany({
-    where: { orgId: session!.user.orgId },
+    where: { orgId: session.user.orgId },
     include: { client: true, lines: true },
     orderBy: { createdAt: "desc" },
   });

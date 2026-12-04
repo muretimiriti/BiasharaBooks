@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { requireSession } from "@/lib/session";
 import { markInvoicePaidAction } from "../actions";
 
 export default async function InvoicePage({
@@ -9,10 +9,10 @@ export default async function InvoicePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const session = await auth();
+  const session = await requireSession();
 
   const invoice = await prisma.invoice.findFirst({
-    where: { id, orgId: session!.user.orgId },
+    where: { id, orgId: session.user.orgId },
     include: { client: true, lines: true },
   });
 
