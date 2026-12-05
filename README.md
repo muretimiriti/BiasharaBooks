@@ -47,6 +47,10 @@ npm/pnpm in it, so migrations aren't run from inside the app container.
 
 Either way, open [http://localhost:3000](http://localhost:3000). `/health` checks DB connectivity; `/api/metrics` exposes Prometheus metrics.
 
+### Task 3 — deployed VM
+
+Live at `http://20.87.222.164` (Azure, `southafricanorth`, `Standard_B2s_v2`), running `docker-compose.prod.yml` against the GHCR-published image. Demo login: `admin@example.com` / `password123` (seeded data only — see the scratch decisions doc for the tradeoff of leaving this reachable on a public IP).
+
 ## Approach & challenges
 
 _Written by the author, not AI — see the assessment's AI-use rules. Fill in per task: what was tried, what was hard, why a choice was made._
