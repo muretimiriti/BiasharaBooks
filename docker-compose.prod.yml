@@ -28,7 +28,9 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-biasharabooks}:${POSTGRES_PASSWORD:?set in .env}@db:5432/${POSTGRES_DB:-biasharabooks}?schema=public
       AUTH_SECRET: ${AUTH_SECRET:?set in .env}
     ports:
-      - "80:3000"
+      # Loopback-only: Nginx (installed via cloud-init, see infra/cloud-init.yaml)
+      # is the actual web server on 80/443 and reverse-proxies here.
+      - "127.0.0.1:3000:3000"
 
 volumes:
   biasharabooks-db-data:

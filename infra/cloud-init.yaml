@@ -1,0 +1,56 @@
+#cloud-config
+# Task 3 VM bootstrap: installs Docker (for the app + db containers) and
+# Nginx (the actual web server on 80/443, reverse-proxying to the app
+# container on 127.0.0.1:3000 -- see ../docker-compose.prod.yml).
+package_update: true
+package_upgrade: true
+
+packages:
+  - docker.io
+  - docker-compose-v2
+  - nginx
+  - ufw
+  - fail2ban
+
+users:
+  - default
+  - name: deploy
+    gecos: "BiasharaBooks CI deploy account"
+    groups: docker
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJenVLFv1fu2dpXXbP5s109ANscLxxMLEvBbowW2+h0T biasharabooks-deploy@github-actions
+
+write_files:
+  - path: /etc/nginx/sites-available/biasharabooks
+    content: |
+      server {
+        listen 80 default_server;
+        listen [::]:80 default_server;
+        server_name _;
+
+        location / {
+          proxy_pass http://127.0.0.1:3000;
+          proxy_http_version 1.1;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+          proxy_set_header Upgrade $http_upgrade;
+          proxy_set_header Connection "upgrade";
+        }
+      }
+
+runcmd:
+  - systemctl enable --now docker
+  - rm -f /etc/nginx/sites-enabled/default
+  - ln -sf /etc/nginx/sites-available/biasharabooks /etc/nginx/sites-enabled/biasharabooks
+  - nginx -t
+  - systemctl enable --now nginx
+  - systemctl reload nginx
+  - ufw allow 22/tcp
+  - ufw allow 80/tcp
+  - ufw allow 443/tcp
+  - ufw --force enable
+  - systemctl enable --now fail2ban
