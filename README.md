@@ -49,7 +49,7 @@ Either way, open [http://localhost:3000](http://localhost:3000). `/health` check
 
 ### Task 3 — deployed VM
 
-Live at `http://20.87.222.164` (Azure, `southafricanorth`, `Standard_B2s_v2`), running `docker-compose.prod.yml` against the GHCR-published image. Demo login: `admin@example.com` / `password123` (seeded data only — see the scratch decisions doc for the tradeoff of leaving this reachable on a public IP).
+Live at `http://20.87.222.164` (Azure, `southafricanorth`, `Standard_B2s_v2`, static public IP). Nginx (`infra/cloud-init.yaml`) reverse-proxies `:80`/`:443` to the app container, which only listens on loopback `:3000`; the app itself runs via `docker-compose.prod.yml` against the GHCR-published image. Demo login: `admin@example.com` / `password123` (seeded data only — see the scratch decisions doc for the tradeoff of leaving this reachable on a public IP).
 
 ## Approach & challenges
 
