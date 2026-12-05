@@ -51,6 +51,10 @@ Either way, open [http://localhost:3000](http://localhost:3000). `/health` check
 
 Live at `http://20.87.222.164` (Azure, `southafricanorth`, `Standard_B2s_v2`, static public IP). Nginx (`infra/cloud-init.yaml`) reverse-proxies `:80`/`:443` to the app container, which only listens on loopback `:3000`; the app itself runs via `docker-compose.prod.yml` against the GHCR-published image. Demo login: `admin@example.com` / `password123` (seeded data only — see the scratch decisions doc for the tradeoff of leaving this reachable on a public IP).
 
+### Task 4 — cloud storage
+
+Storage account `biasharabooksst597b3d` (`StorageV2`, `Standard_LRS`, same resource group/region as the VM), account-level `allowBlobPublicAccess=false`, private container `artifacts`. Access is Azure AD/RBAC only (`Storage Blob Data Contributor`, scoped to this storage account, no account keys used anywhere) — anonymous reads confirmed blocked (`PublicAccessNotPermitted`). A real invoice PDF generated from the live app was uploaded and retrieved via `az storage blob upload`/`download --auth-mode login`, with a `sha256sum` match confirming round-trip integrity.
+
 ## Approach & challenges
 
 _Written by the author, not AI — see the assessment's AI-use rules. Fill in per task: what was tried, what was hard, why a choice was made._
