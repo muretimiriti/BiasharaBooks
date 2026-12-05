@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:16.6-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-biasharabooks}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-biasharabooks}
+    ports:
+      # Loopback-only, so migrations can be run from the VM host (or tunneled
+      # to from a dev machine over SSH) without exposing Postgres publicly.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - biasharabooks-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-biasharabooks}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    image: ghcr.io/muretimiriti/biasharabooks:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-biasharabooks}:${POSTGRES_PASSWORD:?set in .env}@db:5432/${POSTGRES_DB:-biasharabooks}?schema=public
+      AUTH_SECRET: ${AUTH_SECRET:?set in .env}
+    ports:
+      - "80:3000"
+
+volumes:
+  biasharabooks-db-data:
