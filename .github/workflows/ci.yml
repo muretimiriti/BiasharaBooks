@@ -59,15 +59,132 @@ jobs:
     name: Docker build
     runs-on: ubuntu-latest
     needs: lint-test
+    # Pushes only on main (not PRs from forks or otherwise) -- a PR build
+    # still exercises the full Dockerfile, it just doesn't publish.
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
 
       - uses: docker/setup-buildx-action@v3
 
+      - name: Log in to GHCR
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: docker/login-action@v3.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - uses: docker/build-push-action@v6
         with:
           context: .
-          push: false
-          tags: biasharabooks:ci
+          push: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' }}
+          tags: |
+            ghcr.io/muretimiriti/biasharabooks:latest
+            ghcr.io/muretimiriti/biasharabooks:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploy to Task 3 VM
+    runs-on: ubuntu-latest
+    needs: docker-build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: read
+      id-token: write # required for Azure OIDC (no stored client secret)
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v3.0.2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Resolve the Task 3 VM's public IP from Azure
+        id: vm
+        run: |
+          IP=$(az network public-ip show \
+            --resource-group rg-biasharabooks-assessment \
+            --name vm-biasharabooksPublicIP \
+            --query ipAddress -o tsv)
+          echo "ip=$IP" >> "$GITHUB_OUTPUT"
+
+      - name: Record this deployment in Azure Blob Storage
+        # The task-set example (S3) has no direct Azure equivalent here other
+        # than Blob -- used as the pipeline's own artifact record, not the
+        # Docker image itself (that stays in GHCR, where it belongs).
+        run: |
+          cat > deployment.json <<EOF
+          {
+            "sha": "${{ github.sha }}",
+            "image": "ghcr.io/muretimiriti/biasharabooks:${{ github.sha }}",
+            "deployed_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "actor": "${{ github.actor }}",
+            "run_id": "${{ github.run_id }}"
+          }
+          EOF
+          az storage blob upload \
+            --account-name biasharabooksst597b3d \
+            --container-name artifacts \
+            --name "deployments/${{ github.sha }}.json" \
+            --file deployment.json \
+            --auth-mode login \
+            --overwrite
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm prisma generate
+
+      - name: Set up the deploy SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "${{ steps.vm.outputs.ip }}" >> ~/.ssh/known_hosts
+
+      - name: Run database migrations (tunneled to the VM's loopback-only Postgres)
+        # The DB password isn't duplicated into a GitHub secret: it's read
+        # live from the VM's own .env (mode 600, owned by `deploy`) so there's
+        # one source of truth for it, not two places to keep in sync/rotate.
+        run: |
+          DB_PASSWORD=$(ssh -i ~/.ssh/deploy_key deploy@${{ steps.vm.outputs.ip }} "grep '^POSTGRES_PASSWORD=' ~/app/.env | cut -d= -f2-")
+          ssh -i ~/.ssh/deploy_key -fN -L 5433:127.0.0.1:5432 deploy@${{ steps.vm.outputs.ip }}
+          DATABASE_URL="postgresql://biasharabooks:${DB_PASSWORD}@127.0.0.1:5433/biasharabooks?schema=public" \
+            pnpm prisma migrate deploy
+
+      - name: Pull the new image and stream it to the VM over SSH
+        # GHCR stays private; GITHUB_TOKEN can pull its own repo's package
+        # without changing that, so the VM never needs a registry credential.
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          docker pull ghcr.io/muretimiriti/biasharabooks:${{ github.sha }}
+          docker tag ghcr.io/muretimiriti/biasharabooks:${{ github.sha }} ghcr.io/muretimiriti/biasharabooks:latest
+          docker save ghcr.io/muretimiriti/biasharabooks:latest | gzip | \
+            ssh -i ~/.ssh/deploy_key deploy@${{ steps.vm.outputs.ip }} "gunzip | docker load"
+
+      - name: Restart the app container on the VM
+        run: |
+          scp -i ~/.ssh/deploy_key docker-compose.prod.yml deploy@${{ steps.vm.outputs.ip }}:~/app/docker-compose.yml
+          ssh -i ~/.ssh/deploy_key deploy@${{ steps.vm.outputs.ip }} "cd ~/app && docker compose up -d app"
+
+      - name: Health check
+        run: |
+          sleep 5
+          curl -sSf "http://${{ steps.vm.outputs.ip }}/api/health"
