@@ -55,6 +55,17 @@ Live at `http://20.87.222.164` (Azure, `southafricanorth`, `Standard_B2s_v2`, st
 
 Storage account `biasharabooksst597b3d` (`StorageV2`, `Standard_LRS`, same resource group/region as the VM), account-level `allowBlobPublicAccess=false`, private container `artifacts`. Access is Azure AD/RBAC only (`Storage Blob Data Contributor`, scoped to this storage account, no account keys used anywhere) — anonymous reads confirmed blocked (`PublicAccessNotPermitted`). A real invoice PDF generated from the live app was uploaded and retrieved via `az storage blob upload`/`download --auth-mode login`, with a `sha256sum` match confirming round-trip integrity.
 
+### Task 5 — infrastructure as code
+
+`terraform/` (azurerm provider) defines the Task 3 VM, VNet/subnet, NSG + rules, public IP, NIC and the NSG association. State lives in a separate `tfstate` container in the Task 4 storage account (Azure AD auth, no account key). Rather than destroy and recreate the manually-built Task 3 resources, they were brought under management with `terraform import`, one resource at a time — `terraform plan` came back with zero diffs on the first try, and a real `terraform apply` (adding consistent tags across all six resources) was run to prove the apply loop works, with zero downtime and a clean re-plan afterward. `custom_data` (the cloud-init bootstrap) is excluded from drift detection via `lifecycle.ignore_changes`, since Azure's API doesn't return it for comparison.
+
+```bash
+cd terraform
+cp terraform.tfvars.example terraform.tfvars   # fill in your admin SSH public key
+terraform init
+terraform plan
+```
+
 ## Approach & challenges
 
 _Written by the author, not AI — see the assessment's AI-use rules. Fill in per task: what was tried, what was hard, why a choice was made._
