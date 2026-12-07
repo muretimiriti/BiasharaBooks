@@ -1,0 +1,30 @@
+# Rendered to alertmanager.yml at deploy time (envsubst), so the real Slack
+# webhook URL is never committed -- same pattern as every other secret in
+# this project (.env on the VM, not in git).
+route:
+  receiver: slack
+  group_by: ["alertname", "instance"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers:
+        - severity="critical"
+      repeat_interval: 15m
+
+inhibit_rules:
+  # If the instance itself is down, don't also page for every service on it.
+  - source_matchers:
+      - alertname="InstanceDown"
+    target_matchers:
+      - alertname!="InstanceDown"
+    equal: ["instance"]
+
+receivers:
+  - name: slack
+    slack_configs:
+      - api_url: "${SLACK_WEBHOOK_URL}"
+        channel: "#alerts"
+        send_resolved: true
+        title: '{{ .CommonLabels.alertname }} ({{ .CommonLabels.severity }})'
+        text: '{{ range .Alerts }}{{ .Annotations.summary }}: {{ .Annotations.description }}{{ "\n" }}{{ end }}'

@@ -1,0 +1,55 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["127.0.0.1:9093"]
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["127.0.0.1:9090"]
+
+  - job_name: node
+    static_configs:
+      - targets: ["127.0.0.1:9100"]
+
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["127.0.0.1:8082"]
+
+  - job_name: postgres
+    static_configs:
+      - targets: ["127.0.0.1:9187"]
+
+  - job_name: nginx
+    static_configs:
+      - targets: ["127.0.0.1:9113"]
+
+  - job_name: app
+    metrics_path: /api/metrics
+    static_configs:
+      - targets: ["127.0.0.1:3000"]
+
+  # Blackbox: probes the real public URL through nginx + the app, not just
+  # the app container directly -- catches nginx/network failures too, not
+  # only app-level ones.
+  - job_name: blackbox-health
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - http://127.0.0.1/api/health
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 127.0.0.1:9115

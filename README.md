@@ -70,6 +70,19 @@ terraform plan
 
 `.github/workflows/ci.yml` now pushes to GHCR and deploys on every push to `main`. `docker-build` builds and pushes (`GITHUB_TOKEN` only — the package stays private, no long-lived registry credential anywhere); `deploy` then authenticates to Azure via OIDC (`azure/login`, a federated credential scoped to this repo's main-branch pushes, no client secret stored), resolves the Task 3 VM's public IP live from Azure instead of hardcoding it, records the deployment as a JSON artifact in the Task 4 storage account, runs Prisma migrations over an SSH tunnel to the VM's loopback-only Postgres, then streams the new image to the VM over SSH (`docker save | ssh | docker load` — the VM never gets a registry credential either) and restarts the app container. A `curl /api/health` closes the job. Verified end-to-end: a real push ran the full pipeline, the live app updated, and the deployment record landed in Blob.
 
+### Task 7 — monitoring
+
+`monitoring/` (separate `docker-compose.monitoring.yml`, `network_mode: host`, every service bound to `127.0.0.1` only — nothing here is reachable except over an SSH tunnel): Prometheus, Alertmanager, Grafana, `node_exporter` (host CPU/mem/disk), cAdvisor (per-container), `postgres_exporter`, `nginx-prometheus-exporter` (via nginx's built-in `stub_status`, now on an internal-only `127.0.0.1:8081` vhost), and `blackbox_exporter` probing `/api/health` through nginx — the same path a real user hits, not just the app container directly.
+
+Alert rules (`monitoring/prometheus/alerts.yml`) cover instance-down, the health probe failing, CPU/memory/disk thresholds, and Postgres connection saturation — verified firing for real (a temporary always-true test rule was added, confirmed reaching Alertmanager, confirmed grouped/routed to the `slack` receiver, then removed) rather than assumed from config alone. Routing/grouping/inhibition live in `monitoring/alertmanager/alertmanager.yml.template`, rendered to the real config at deploy time via `envsubst` so the Slack webhook URL is never committed (`monitoring/slack-app-manifest.yml` pre-configures the Slack app; the webhook URL itself is only generated at install time, so it's a manual one-time step).
+
+**Known gap, documented rather than silently skipped**: nginx's `stub_status` gives connection/request-rate visibility only — no per-status-code breakdown or request latency. The module that would (`nginx-module-vts`) isn't packaged for Ubuntu 24.04, and compiling nginx from source just for this wasn't worth risking the live reverse proxy. Real HTTP error-rate/latency alerting would need either app-level request instrumentation or a log-based exporter — a real follow-up, not implemented here. Likewise, Azure's own "CPU Credits Remaining" metric (relevant on a burstable `B2s_v2`) isn't visible to Prometheus at all — that's a platform-level metric only Azure Monitor can see, not something `node_exporter` running inside the guest OS has access to.
+
+```bash
+ssh -i ~/.ssh/biasharabooks_admin -L 3002:127.0.0.1:3001 -L 9091:127.0.0.1:9090 -L 9094:127.0.0.1:9093 biasharaadmin@20.87.222.164
+# Grafana: http://localhost:3002  Prometheus: http://localhost:9091  Alertmanager: http://localhost:9094
+```
+
 ## Approach & challenges
 
 _Written by the author, not AI — see the assessment's AI-use rules. Fill in per task: what was tried, what was hard, why a choice was made._

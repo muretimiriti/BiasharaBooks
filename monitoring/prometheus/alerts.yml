@@ -1,0 +1,92 @@
+groups:
+  - name: biasharabooks
+    rules:
+      - alert: InstanceDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.job }} on {{ $labels.instance }} is down"
+          description: "Prometheus has not been able to scrape {{ $labels.job }} for 2 minutes."
+
+      - alert: AppHealthCheckFailing
+        expr: probe_success{job="blackbox-health"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "/api/health is failing through nginx"
+          description: "The blackbox probe against http://127.0.0.1/api/health has failed for 1 minute -- this is what a real external user would also see."
+
+      - alert: HighCPU
+        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU usage above 80% for 10 minutes"
+          description: "{{ $value | printf \"%.1f\" }}% CPU used. On a Standard_B2s_v2 this may also mean burst credits are being drawn down -- that's a separate signal Prometheus can't see (it needs Azure Monitor, not node_exporter); see README."
+
+      - alert: CriticalCPU
+        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 95
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "CPU usage above 95% for 5 minutes"
+          description: "{{ $value | printf \"%.1f\" }}% CPU used."
+
+      - alert: HighMemory
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 80
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Memory usage above 80%"
+          description: "{{ $value | printf \"%.1f\" }}% memory used."
+
+      - alert: CriticalMemory
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 90
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Memory usage above 90%"
+          description: "{{ $value | printf \"%.1f\" }}% memory used."
+
+      - alert: HighDiskUsage
+        expr: (1 - (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})) * 100 > 80
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Root disk usage above 80%"
+          description: "{{ $value | printf \"%.1f\" }}% of / used."
+
+      - alert: CriticalDiskUsage
+        expr: (1 - (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})) * 100 > 90
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Root disk usage above 90%"
+          description: "{{ $value | printf \"%.1f\" }}% of / used -- migrations and Postgres writes will start failing soon."
+
+      - alert: HighPostgresConnections
+        expr: sum(pg_stat_database_numbackends) / max(pg_settings_max_connections) * 100 > 70
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Postgres connection usage above 70% of max_connections"
+          description: "{{ $value | printf \"%.1f\" }}% of max_connections in use."
+
+      - alert: CriticalPostgresConnections
+        expr: sum(pg_stat_database_numbackends) / max(pg_settings_max_connections) * 100 > 90
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Postgres connection usage above 90% of max_connections"
+          description: "{{ $value | printf \"%.1f\" }}% of max_connections in use -- new connections will soon be refused."

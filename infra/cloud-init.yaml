@@ -59,11 +59,28 @@ write_files:
           proxy_hide_header X-Powered-By;
         }
       }
+  - path: /etc/nginx/sites-available/stub_status
+    content: |
+      # Internal-only: coarse connection/request-rate metrics for
+      # Task 7 monitoring (nginx-prometheus-exporter scrapes this).
+      # Not per-status-code or latency -- nginx's built-in stub_status
+      # doesn't carry that; the VTS module that would isn't packaged
+      # for Ubuntu 24.04, and compiling nginx from source just for this
+      # isn't worth the risk to the live reverse proxy.
+      server {
+        listen 127.0.0.1:8081;
+        server_name localhost;
+
+        location /stub_status {
+          stub_status;
+        }
+      }
 
 runcmd:
   - systemctl enable --now docker
   - rm -f /etc/nginx/sites-enabled/default
   - ln -sf /etc/nginx/sites-available/biasharabooks /etc/nginx/sites-enabled/biasharabooks
+  - ln -sf /etc/nginx/sites-available/stub_status /etc/nginx/sites-enabled/stub_status
   - nginx -t
   - systemctl enable --now nginx
   - systemctl reload nginx
