@@ -57,7 +57,7 @@ services:
       - --web.listen-address=127.0.0.1:9100
 
   cadvisor:
-    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    image: gcr.io/cadvisor/cadvisor:v0.52.1
     restart: unless-stopped
     network_mode: host
     privileged: true
@@ -71,6 +71,14 @@ services:
       - --listen_ip=127.0.0.1
       - --port=8082
       - --docker_only=true
+    # The image's baked-in HEALTHCHECK targets its old default port 8080;
+    # override to match --port=8082 above, or docker ps shows a false
+    # "unhealthy" even though the service itself is fine.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8082/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
   postgres-exporter:
     image: quay.io/prometheuscommunity/postgres-exporter:v0.20.1

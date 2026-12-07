@@ -72,18 +72,18 @@
     {
       "id": 7,
       "type": "timeseries",
-      "title": "Container CPU usage (cAdvisor)",
+      "title": "All-containers CPU usage, aggregate only (cAdvisor -- see README re: per-container gap)",
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{name!=\"\"}[5m]))", "refId": "A", "legendFormat": "{{name}}" }]
+      "targets": [{ "expr": "rate(container_cpu_usage_seconds_total{id=\"/\",cpu=\"total\"}[5m])", "refId": "A", "legendFormat": "all containers (combined)" }]
     },
     {
       "id": 8,
       "type": "timeseries",
-      "title": "Container memory usage (cAdvisor)",
+      "title": "All-containers memory usage, aggregate only (cAdvisor -- see README re: per-container gap)",
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "expr": "sum by (name) (container_memory_working_set_bytes{name!=\"\"})", "refId": "A", "legendFormat": "{{name}}" }],
+      "targets": [{ "expr": "container_memory_working_set_bytes{id=\"/\"}", "refId": "A", "legendFormat": "all containers (combined)" }],
       "fieldConfig": { "defaults": { "unit": "bytes" } }
     },
     {
