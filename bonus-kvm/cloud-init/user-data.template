@@ -1,0 +1,23 @@
+#cloud-config
+hostname: biasharabooks-kvm-bonus
+ssh_pwauth: false
+
+users:
+  - name: kvmuser
+    groups: sudo
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ssh-ed25519 PLACEHOLDER replaced-at-create-time
+
+package_update: true
+packages:
+  - qemu-guest-agent
+
+# qemu-guest-agent is a real KVM/QEMU virtualization feature, not just
+# networking: it's an in-guest channel over virtio-serial that lets the
+# host query/control the guest directly (freeze/thaw the filesystem for a
+# live snapshot, graceful shutdown, ping) without going through SSH/network.
+runcmd:
+  - systemctl enable --now qemu-guest-agent
