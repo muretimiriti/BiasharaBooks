@@ -54,3 +54,9 @@ next-env.d.ts
 .windsurf/
 .agents/
 skills-lock.json
+
+# terraform
+terraform/.terraform/
+terraform/*.tfvars
+terraform/*.tfplan
+terraform/crash.log
