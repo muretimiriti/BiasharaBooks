@@ -66,6 +66,10 @@ terraform init
 terraform plan
 ```
 
+### Task 6 — CI/CD pipeline
+
+`.github/workflows/ci.yml` now pushes to GHCR and deploys on every push to `main`. `docker-build` builds and pushes (`GITHUB_TOKEN` only — the package stays private, no long-lived registry credential anywhere); `deploy` then authenticates to Azure via OIDC (`azure/login`, a federated credential scoped to this repo's main-branch pushes, no client secret stored), resolves the Task 3 VM's public IP live from Azure instead of hardcoding it, records the deployment as a JSON artifact in the Task 4 storage account, runs Prisma migrations over an SSH tunnel to the VM's loopback-only Postgres, then streams the new image to the VM over SSH (`docker save | ssh | docker load` — the VM never gets a registry credential either) and restarts the app container. A `curl /api/health` closes the job. Verified end-to-end: a real push ran the full pipeline, the live app updated, and the deployment record landed in Blob.
+
 ## Approach & challenges
 
 _Written by the author, not AI — see the assessment's AI-use rules. Fill in per task: what was tried, what was hard, why a choice was made._
