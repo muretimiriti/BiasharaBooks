@@ -85,6 +85,10 @@ ssh -i ~/.ssh/biasharabooks_admin -L 3002:127.0.0.1:3001 -L 9091:127.0.0.1:9090 
 
 See [INCIDENT-RESPONSE.md](./INCIDENT-RESPONSE.md) for the incident response procedures — a template only (headings and prompts), written by the author per the assessment's AI-use rules.
 
+### Bonus — KVM/QEMU VM
+
+See [bonus-kvm/README.md](./bonus-kvm/README.md). A separate VM via raw QEMU/KVM (no libvirt), run on the operator's own machine — distinct from the Azure VM used in Tasks 3–7. Ubuntu 24.04, SSH-key-only access, sized conservatively (1 vCPU / 768MB). KVM hardware acceleration and virtio disk/net/balloon devices confirmed from inside the guest; a `qemu-guest-agent` virtio-serial channel queried directly from the host (`guest-ping`, `guest-info`) and used to freeze/thaw the guest filesystem live — out-of-band from SSH entirely. `bonus-kvm/create-vm.sh` is idempotent and reproducible; the VM isn't left running.
+
 ## Approach & challenges
 
 _Written by the author, not AI — see the assessment's AI-use rules. Fill in per task: what was tried, what was hard, why a choice was made._
