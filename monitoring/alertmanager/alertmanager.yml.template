@@ -24,7 +24,10 @@ receivers:
   - name: slack
     slack_configs:
       - api_url: "${SLACK_WEBHOOK_URL}"
-        channel: "#alerts"
+        # No channel override: this is an OAuth-app incoming webhook, bound
+        # to one channel chosen at install time -- forcing a channel here
+        # caused a real failure (500 messages_tab_disabled), not just a
+        # cosmetic mismatch.
         send_resolved: true
         title: '{{ .CommonLabels.alertname }} ({{ .CommonLabels.severity }})'
         text: '{{ range .Alerts }}{{ .Annotations.summary }}: {{ .Annotations.description }}{{ "\n" }}{{ end }}'

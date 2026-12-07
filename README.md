@@ -83,6 +83,8 @@ ssh -i ~/.ssh/biasharabooks_admin -L 3002:127.0.0.1:3001 -L 9091:127.0.0.1:9090 
 # Grafana: http://localhost:3002  Prometheus: http://localhost:9091  Alertmanager: http://localhost:9094
 ```
 
+See [INCIDENT-RESPONSE.md](./INCIDENT-RESPONSE.md) for the incident response procedures — a template only (headings and prompts), written by the author per the assessment's AI-use rules.
+
 ## Approach & challenges
 
 _Written by the author, not AI — see the assessment's AI-use rules. Fill in per task: what was tried, what was hard, why a choice was made._
