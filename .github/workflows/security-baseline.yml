@@ -125,14 +125,22 @@ jobs:
         # Flags copyleft/forbidden licenses at CRITICAL/HIGH; tune the
         # allow/deny list via a trivy.yaml config if you need exceptions.
 
-  # DAST (OWASP ZAP) intentionally omitted — no live staging/endpoint URL
-  # was provided. Add a job like the one below once you have one, or run
-  # it as a separate post-deploy workflow triggered after staging deploys:
-  #
-  #   dast-zap:
-  #     runs-on: ubuntu-latest
-  #     steps:
-  #       - uses: zaproxy/action-baseline@v0.12.0
-  #         with:
-  #           target: "https://staging.example.com"
-  #           fail_action: true
+  dast-zap:
+    name: DAST (OWASP ZAP baseline)
+    runs-on: ubuntu-latest
+    # Task 3's VM is a real, reachable target now (it wasn't when this
+    # workflow was first generated). Scoped to schedule/manual runs, not
+    # every push/PR: it's scanning a live endpoint, not this repo's source,
+    # so per-commit runs would both be slow and hammer the demo VM.
+    # Non-blocking for now: ZAP's own alert risk levels don't map onto this
+    # workflow's CRITICAL/HIGH CVE-severity gate the way Trivy's do, so
+    # findings are reported (artifact), not yet a merge-blocking gate.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    steps:
+      - name: ZAP baseline scan
+        uses: zaproxy/action-baseline@v0.15.0
+        with:
+          target: "http://20.87.222.164"
+          allow_issue_writing: false
+          fail_action: false
+          artifact_name: zap-baseline-report

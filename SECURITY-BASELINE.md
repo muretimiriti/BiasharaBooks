@@ -10,11 +10,11 @@ Detected stack: javascript-typescript · package managers: npm
 - [x] **SAST** — CodeQL (javascript-typescript)
 - [x] **Dependency vulnerability scan** — Trivy (filesystem), CRITICAL/HIGH block merge
 - [x] **Container image scan** — Trivy image scan
-- [ ] **IaC scan (Terraform)** — tfsec (no .tf files detected — not included)
-- [ ] **IaC scan (Kubernetes/Helm)** — Checkov (no k8s manifests detected — not included)
+- [ ] **IaC scan (Terraform)** — tfsec (not included; stale when generated — no `.tf` files existed yet. Task 5 added `terraform/`, so this line is now a real gap, not a non-applicable one)
+- [ ] **IaC scan (Kubernetes/Helm)** — Checkov (no k8s manifests — genuinely not applicable, this project excludes Kubernetes)
 - [x] **SBOM generation** — Trivy, CycloneDX format, uploaded as build artifact
 - [x] **License compliance** — Trivy license scan, CRITICAL/HIGH block merge
-- [ ] **DAST** — OWASP ZAP baseline scan (no staging URL provided — add one when available, see workflow comments)
+- [x] **DAST** — OWASP ZAP baseline scan against the live Task 3 VM (`http://20.87.222.164`), scheduled + manual runs only (not per-push, to avoid hammering the demo VM). Non-blocking for now: ZAP's alert risk levels don't map onto this workflow's CRITICAL/HIGH CVE-severity gate the way Trivy's do — findings are reported (artifact), triage before turning on `fail_action`
 
 ## Required follow-up (not automatable from the repo alone)
 
