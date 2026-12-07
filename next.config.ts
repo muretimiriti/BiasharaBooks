@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   // that's mainly a vehicle for this assessment's DevOps tasks. Standard
   // dynamic-by-default rendering is simpler to defend line by line.
   output: "standalone",
+  poweredByHeader: false,
   turbopack: {
     rules: {
       "*.css": {
