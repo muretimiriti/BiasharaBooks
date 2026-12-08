@@ -119,7 +119,7 @@ export function InvoiceForm({ clients }: { clients: Client[] }) {
       <button
         type="submit"
         disabled={pending}
-        className="w-fit rounded bg-black px-4 py-2 text-sm text-white disabled:opacity-50 dark:bg-white dark:text-black"
+        className="w-fit rounded bg-brand px-4 py-2 text-sm font-medium text-brand-foreground disabled:opacity-50"
       >
         {pending ? "Saving..." : "Create invoice"}
       </button>

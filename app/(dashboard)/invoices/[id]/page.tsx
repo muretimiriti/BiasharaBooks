@@ -35,7 +35,7 @@ export default async function InvoicePage({
           </a>
           {invoice.status !== "paid" ? (
             <form action={markInvoicePaidAction.bind(null, invoice.id)}>
-              <button type="submit" className="rounded bg-black px-4 py-2 text-sm text-white dark:bg-white dark:text-black">
+              <button type="submit" className="rounded bg-brand px-4 py-2 text-sm font-medium text-brand-foreground">
                 Mark as paid
               </button>
             </form>

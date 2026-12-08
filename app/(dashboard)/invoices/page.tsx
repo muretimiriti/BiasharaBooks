@@ -16,7 +16,7 @@ export default async function InvoicesPage() {
         <h1 className="text-xl font-semibold">Invoices</h1>
         <Link
           href="/invoices/new"
-          className="rounded bg-black px-4 py-2 text-sm text-white dark:bg-white dark:text-black"
+          className="rounded bg-brand px-4 py-2 text-sm font-medium text-brand-foreground"
         >
           New invoice
         </Link>
