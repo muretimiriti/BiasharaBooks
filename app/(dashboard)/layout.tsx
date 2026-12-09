@@ -16,8 +16,12 @@ export default async function DashboardLayout({
     <div className="flex flex-1 flex-col">
       <header className="flex items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
         <nav className="flex gap-4 text-sm font-medium">
-          <Link href="/clients">Clients</Link>
-          <Link href="/invoices">Invoices</Link>
+          <Link href="/clients" className="transition hover:text-brand">
+            Clients
+          </Link>
+          <Link href="/invoices" className="transition hover:text-brand">
+            Invoices
+          </Link>
         </nav>
         <form
           action={async () => {
